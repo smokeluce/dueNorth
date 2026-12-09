@@ -37,8 +37,11 @@ struct Theme {
     static let all: [Theme] = [
         Theme(name: "Classic", appearanceName: nil, tint: nil,
               primary: lightPrimary, secondary: lightSecondary, section: lightSection),
-        Theme(name: "Midnight", appearanceName: .vibrantDark, tint: nil,
-              primary: darkPrimary, secondary: darkSecondary, section: darkSection),
+        Theme(name: "Midnight", appearanceName: .vibrantDark,
+              tint: NSColor(calibratedRed: 0.16, green: 0.12, blue: 0.40, alpha: 0.38),
+              primary: NSColor(calibratedRed: 0.84, green: 0.89, blue: 1.00, alpha: 1.0),
+              secondary: NSColor(calibratedRed: 0.62, green: 0.70, blue: 0.90, alpha: 0.88),
+              section: NSColor(calibratedRed: 1.00, green: 0.78, blue: 0.42, alpha: 0.90)),
         Theme(name: "Ocean", appearanceName: .vibrantDark,
               tint: NSColor(calibratedRed: 0.10, green: 0.35, blue: 0.85, alpha: 0.30),
               primary: darkPrimary, secondary: darkSecondary, section: darkSection),

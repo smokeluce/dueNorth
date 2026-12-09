@@ -74,26 +74,22 @@ final class WidgetView: NSVisualEffectView {
 
     private func addPinButton(mode: WindowMode) {
         let pinned = (mode == .alwaysOnTop)
-        let pin = NSButton(title: "📌", target: self, action: #selector(pinClicked))
+        let pin = PinLabel(labelWithString: "\U0001F4CC")
+        pin.font = NSFont.systemFont(ofSize: 14)
+        pin.drawsBackground = false
+        pin.isBezeled = false
         pin.isBordered = false
-        pin.font = NSFont.systemFont(ofSize: 11)
-        pin.wantsLayer = true
-        pin.layer?.cornerRadius = 11
-        pin.layer?.backgroundColor = theme.primary.withAlphaComponent(0.10).cgColor
-        pin.alphaValue = pinned ? 0.95 : 0.45
+        pin.alphaValue = pinned ? 1.0 : 0.40
         pin.toolTip = pinned ? "Pinned on top. Click to send to desktop."
                              : "On desktop. Click to float on top."
+        pin.onClick = { [weak self] in self?.onTogglePin() }
         pin.translatesAutoresizingMaskIntoConstraints = false
         addSubview(pin)
         NSLayoutConstraint.activate([
-            pin.topAnchor.constraint(equalTo: topAnchor, constant: 12),
-            pin.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
-            pin.widthAnchor.constraint(equalToConstant: 22),
-            pin.heightAnchor.constraint(equalToConstant: 22)
+            pin.topAnchor.constraint(equalTo: topAnchor, constant: 14),
+            pin.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -14)
         ])
     }
-
-    @objc private func pinClicked() { onTogglePin() }
 
     // MARK: shape
 
@@ -187,4 +183,13 @@ final class WidgetView: NSVisualEffectView {
         case .other(let s): return (.systemGray, s)
         }
     }
+}
+
+/// A bare emoji that acts as a button: no border, no background, no highlight edges.
+final class PinLabel: NSTextField {
+    var onClick: (() -> Void)?
+    override var mouseDownCanMoveWindow: Bool { return false }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { return true }
+    override func mouseDown(with event: NSEvent) { onClick?() }
+    override func resetCursorRects() { addCursorRect(bounds, cursor: .pointingHand) }
 }

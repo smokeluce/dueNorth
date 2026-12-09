@@ -1,11 +1,3 @@
-//
-//  PreferencesWindowController.swift
-//  dueNorth
-//
-//  Created by Paul Swonger on 12/9/26.
-//  Copyright © 2026 covidinsane. All rights reserved.
-//
-
 import Cocoa
 
 final class WidgetWindow: NSWindow {
@@ -16,7 +8,7 @@ final class PreferencesWindowController: NSWindowController {
     private let themePopup = NSPopUpButton(frame: .zero, pullsDown: false)
     private let modePopup = NSPopUpButton(frame: .zero, pullsDown: false)
     private let roundedCheck = NSButton(checkboxWithTitle: "Rounded corners", target: nil, action: nil)
-    
+
     init() {
         let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 420, height: 170),
                          styleMask: [.titled, .closable], backing: .buffered, defer: false)
@@ -24,26 +16,28 @@ final class PreferencesWindowController: NSWindowController {
         w.isReleasedWhenClosed = false
         super.init(window: w)
         buildUI()
+        syncFromPreferences()
         w.center()
+        NotificationCenter.default.addObserver(self, selector: #selector(syncFromPreferences),
+                                               name: Preferences.didChange, object: nil)
     }
-    
+
     required init?(coder: NSCoder) { fatalError("not used") }
-    
+
+    deinit { NotificationCenter.default.removeObserver(self) }
+
     private func buildUI() {
         themePopup.addItems(withTitles: Theme.all.map { $0.name })
-        themePopup.selectItem(withTitle: Preferences.themeName)
         themePopup.target = self
         themePopup.action = #selector(themeChanged)
-        
+
         modePopup.addItems(withTitles: WindowMode.all.map { $0.title })
-        modePopup.selectItem(at: Preferences.windowMode.rawValue)
         modePopup.target = self
         modePopup.action = #selector(modeChanged)
-        
-        roundedCheck.state = Preferences.roundedCorners ? .on : .off
+
         roundedCheck.target = self
         roundedCheck.action = #selector(roundedChanged)
-        
+
         let rows = NSStackView(views: [labeled("Theme", themePopup),
                                        labeled("Window", modePopup),
                                        labeled("", roundedCheck)])
@@ -51,15 +45,22 @@ final class PreferencesWindowController: NSWindowController {
         rows.alignment = .leading
         rows.spacing = 14
         rows.translatesAutoresizingMaskIntoConstraints = false
-        
+
         let content = window!.contentView!
         content.addSubview(rows)
         NSLayoutConstraint.activate([
             rows.topAnchor.constraint(equalTo: content.topAnchor, constant: 24),
             rows.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 24)
-            ])
+        ])
     }
-    
+
+    /// Keeps the controls in step with Preferences (e.g. when the widget's pin is clicked).
+    @objc private func syncFromPreferences() {
+        themePopup.selectItem(withTitle: Preferences.themeName)
+        modePopup.selectItem(at: Preferences.windowMode.rawValue)
+        roundedCheck.state = Preferences.roundedCorners ? .on : .off
+    }
+
     private func labeled(_ text: String, _ control: NSView) -> NSView {
         let label = NSTextField(labelWithString: text)
         label.alignment = .right
@@ -70,7 +71,7 @@ final class PreferencesWindowController: NSWindowController {
         row.spacing = 10
         return row
     }
-    
+
     @objc private func themeChanged() {
         if let t = themePopup.titleOfSelectedItem { Preferences.themeName = t }
     }
