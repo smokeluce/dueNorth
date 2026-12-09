@@ -74,7 +74,7 @@ final class WidgetView: NSVisualEffectView {
 
     private func addPinButton(mode: WindowMode) {
         let pinned = (mode == .alwaysOnTop)
-        let pin = PinLabel(labelWithString: "\U0001F4CC")
+        let pin = PinLabel(labelWithString: "\u{1F4CC}")
         pin.font = NSFont.systemFont(ofSize: 14)
         pin.drawsBackground = false
         pin.isBezeled = false
