@@ -7,3 +7,4 @@ DerivedData/
 *.secret
 secrets/
 .env
+Core/*.xcodeproj
