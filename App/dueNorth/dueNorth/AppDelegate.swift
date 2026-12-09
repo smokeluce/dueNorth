@@ -5,30 +5,73 @@ import dueNorthCore
 class AppDelegate: NSObject, NSApplicationDelegate {
     
     private var statusItem: NSStatusItem!
-    private var widgetWindow: NSWindow!
+    private var widgetWindow: WidgetWindow!
+    private var prefsController: PreferencesWindowController?
     
     func applicationDidFinishLaunching(_ notification: Notification) {
-        let loans = MockData.loans
-        let widget = WidgetView(loans: loans, holds: MockData.holds)
-        
-        widgetWindow = NSWindow(contentRect: widget.frame,
-                                styleMask: [.borderless],
-                                backing: .buffered, defer: false)
-        widgetWindow.contentView = widget
+        widgetWindow = WidgetWindow(contentRect: NSRect(x: 0, y: 0, width: 340, height: 440),
+                                    styleMask: [.borderless], backing: .buffered, defer: false)
         widgetWindow.isOpaque = false
         widgetWindow.backgroundColor = .clear
         widgetWindow.hasShadow = true
         widgetWindow.isMovableByWindowBackground = true
-        widgetWindow.level = .floating
         widgetWindow.isReleasedWhenClosed = false
-        widgetWindow.center()
-        widgetWindow.makeKeyAndOrderFront(nil)
+        if !widgetWindow.setFrameUsingName("dueNorthWidget") { widgetWindow.center() }
+        widgetWindow.setFrameAutosaveName("dueNorthWidget")
         
+        applyPreferences()
+        widgetWindow.makeKeyAndOrderFront(nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(applyPreferences),
+                                               name: Preferences.didChange, object: nil)
+        
+        let due = MockData.loans.filter { urgency(for: $0) != .fine }.count
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        let due = loans.filter { urgency(for: $0) != .fine }.count
         statusItem.button?.title = due > 0 ? "📚 \(due)" : "📚"
         statusItem.button?.target = self
-        statusItem.button?.action = #selector(toggleWidget)
+        statusItem.button?.action = #selector(statusClicked)
+        statusItem.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        
+        // wire the app menu's Preferences… item if the template has one
+        if let item = NSApp.mainMenu?.items.first?.submenu?.items.first(where: { $0.title.hasPrefix("Preferences") }) {
+            item.target = self
+            item.action = #selector(showPreferences)
+        }
+    }
+    
+    @objc private func applyPreferences() {
+        widgetWindow.contentView = WidgetView(loans: MockData.loans, holds: MockData.holds,
+                                              theme: Theme.named(Preferences.themeName),
+                                              rounded: Preferences.roundedCorners)
+        switch Preferences.windowMode {
+        case .alwaysOnTop:
+            widgetWindow.level = .floating
+            widgetWindow.collectionBehavior = []
+        case .desktop:
+            widgetWindow.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) + 1)
+            widgetWindow.collectionBehavior = [.canJoinAllSpaces, .stationary]
+        case .normal:
+            widgetWindow.level = .normal
+            widgetWindow.collectionBehavior = []
+        }
+        DispatchQueue.main.async { self.widgetWindow.invalidateShadow() }
+    }
+    
+    @objc private func statusClicked() {
+        if NSApp.currentEvent?.type == .rightMouseUp { showMenu() } else { toggleWidget() }
+    }
+    
+    private func showMenu() {
+        let menu = NSMenu()
+        let toggle = menu.addItem(withTitle: widgetWindow.isVisible ? "Hide widget" : "Show widget",
+                                  action: #selector(toggleWidget), keyEquivalent: "")
+        toggle.target = self
+        let prefs = menu.addItem(withTitle: "Preferences…", action: #selector(showPreferences), keyEquivalent: ",")
+        prefs.target = self
+        menu.addItem(NSMenuItem.separator())
+        menu.addItem(withTitle: "Quit dueNorth", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        statusItem.menu = menu
+        statusItem.button?.performClick(nil)
+        statusItem.menu = nil
     }
     
     @objc private func toggleWidget() {
@@ -36,7 +79,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             widgetWindow.orderOut(nil)
         } else {
             widgetWindow.makeKeyAndOrderFront(nil)
-            NSApp.activate(ignoringOtherApps: true)
         }
+    }
+    
+    @objc private func showPreferences() {
+        if prefsController == nil { prefsController = PreferencesWindowController() }
+        NSApp.activate(ignoringOtherApps: true)
+        prefsController?.showWindow(nil)
     }
 }

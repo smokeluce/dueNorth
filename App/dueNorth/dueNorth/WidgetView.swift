@@ -3,14 +3,23 @@ import dueNorthCore
 
 final class WidgetView: NSVisualEffectView {
     
-    init(loans: [Loan], holds: [Hold]) {
+    init(loans: [Loan], holds: [Hold], theme: Theme, rounded: Bool) {
         super.init(frame: NSRect(x: 0, y: 0, width: 340, height: 440))
         material = .popover
         blendingMode = .behindWindow
         state = .active
+        appearance = theme.appearance
         wantsLayer = true
-        layer?.cornerRadius = 16
+        layer?.cornerRadius = rounded ? 16 : 0
         layer?.masksToBounds = true
+        
+        if let tint = theme.tint {
+            let tintView = NSView(frame: bounds)
+            tintView.autoresizingMask = [.width, .height]
+            tintView.wantsLayer = true
+            tintView.layer?.backgroundColor = tint.cgColor
+            addSubview(tintView)
+        }
         
         let stack = NSStackView()
         stack.orientation = .vertical
