@@ -1,5 +1,5 @@
 import Cocoa
-import DueNorthCore
+import dueNorthCore
 
 @NSApplicationMain
 class AppDelegate: NSObject, NSApplicationDelegate {

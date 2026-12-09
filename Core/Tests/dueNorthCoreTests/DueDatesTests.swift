@@ -1,5 +1,5 @@
 import XCTest
-@testable import DueNorthCore
+@testable import dueNorthCore
 
 final class DueDatesTests: XCTestCase {
     func testUrgencyBuckets() {

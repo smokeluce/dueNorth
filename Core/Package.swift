@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "DueNorthCore",
+    name: "dueNorthCore",
     products: [
-        .library(name: "DueNorthCore", type: .dynamic, targets: ["DueNorthCore"])
+        .library(name: "dueNorthCore", type: .dynamic, targets: ["dueNorthCore"])
     ],
     targets: [
-        .target(name: "DueNorthCore"),
-        .testTarget(name: "DueNorthCoreTests", dependencies: ["DueNorthCore"])
+        .target(name: "dueNorthCore"),
+        .testTarget(name: "dueNorthCoreTests", dependencies: ["dueNorthCore"])
     ]
 )

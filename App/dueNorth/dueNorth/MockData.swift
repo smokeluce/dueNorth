@@ -1,5 +1,5 @@
 import Foundation
-import DueNorthCore
+import dueNorthCore
 
 enum MockData {
     static func day(_ offset: Int) -> Date {
