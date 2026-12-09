@@ -74,12 +74,8 @@ final class WidgetView: NSVisualEffectView {
 
     private func addPinButton(mode: WindowMode) {
         let pinned = (mode == .alwaysOnTop)
-        let pin = PinLabel(labelWithString: "\u{1F4CC}")
-        pin.font = NSFont.systemFont(ofSize: 14)
-        pin.drawsBackground = false
-        pin.isBezeled = false
-        pin.isBordered = false
-        pin.alphaValue = pinned ? 1.0 : 0.40
+        let pin = PinView()
+        pin.alpha = pinned ? 1.0 : 0.40
         pin.toolTip = pinned ? "Pinned on top. Click to send to desktop."
                              : "On desktop. Click to float on top."
         pin.onClick = { [weak self] in self?.onTogglePin() }
@@ -185,11 +181,33 @@ final class WidgetView: NSVisualEffectView {
     }
 }
 
-/// A bare emoji that acts as a button: no border, no background, no highlight edges.
-final class PinLabel: NSTextField {
+
+/// A pin drawn straight onto its parent: no text field, no layer, no box.
+/// Opacity is applied while drawing, so vibrancy never sees a separate rectangle.
+final class PinView: NSView {
     var onClick: (() -> Void)?
+    var alpha: CGFloat = 1.0 { didSet { needsDisplay = true } }
+
+    private let glyph = NSAttributedString(string: "\u{1F4CC}",
+                                           attributes: [.font: NSFont.systemFont(ofSize: 14)])
+
+    override var intrinsicContentSize: NSSize {
+        let s = glyph.size()
+        return NSSize(width: ceil(s.width), height: ceil(s.height))
+    }
+
+    override var isOpaque: Bool { return false }
     override var mouseDownCanMoveWindow: Bool { return false }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { return true }
     override func mouseDown(with event: NSEvent) { onClick?() }
     override func resetCursorRects() { addCursorRect(bounds, cursor: .pointingHand) }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let g = glyph
+        let image = NSImage(size: bounds.size, flipped: false) { _ in
+            g.draw(at: .zero)
+            return true
+        }
+        image.draw(in: bounds, from: .zero, operation: .sourceOver, fraction: alpha)
+    }
 }
