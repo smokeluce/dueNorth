@@ -2,25 +2,32 @@ import Cocoa
 import dueNorthCore
 
 final class WidgetView: NSVisualEffectView {
-    
-    init(loans: [Loan], holds: [Hold], theme: Theme, rounded: Bool) {
+
+    private let theme: Theme
+    private let onTogglePin: () -> Void
+    private let cornerRadius: CGFloat = 16
+
+    init(loans: [Loan], holds: [Hold], theme: Theme, rounded: Bool,
+         mode: WindowMode, onTogglePin: @escaping () -> Void) {
+        self.theme = theme
+        self.onTogglePin = onTogglePin
         super.init(frame: NSRect(x: 0, y: 0, width: 340, height: 440))
         material = .popover
         blendingMode = .behindWindow
         state = .active
         appearance = theme.appearance
-        wantsLayer = true
-        layer?.cornerRadius = rounded ? 16 : 0
-        layer?.masksToBounds = true
-        
+        maskImage = rounded ? WidgetView.roundedMask(radius: cornerRadius) : nil
+
         if let tint = theme.tint {
             let tintView = NSView(frame: bounds)
             tintView.autoresizingMask = [.width, .height]
             tintView.wantsLayer = true
             tintView.layer?.backgroundColor = tint.cgColor
+            tintView.layer?.cornerRadius = rounded ? cornerRadius : 0
+            tintView.layer?.masksToBounds = true
             addSubview(tintView)
         }
-        
+
         let stack = NSStackView()
         stack.orientation = .vertical
         stack.alignment = .leading
@@ -31,46 +38,97 @@ final class WidgetView: NSVisualEffectView {
             stack.topAnchor.constraint(equalTo: topAnchor, constant: 18),
             stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 18),
             stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -18)
-            ])
-        
+        ])
+
         let soon = loans.filter {
             let u = urgency(for: $0)
             return u == .overdue || u == .dueToday || u == .soon
-            }.count
-        
-        let title = NSTextField(labelWithString: "dueNorth")
-        title.font = NSFont.systemFont(ofSize: 20, weight: .bold)
-        let subtitle = NSTextField(labelWithString: soon == 0 ? "Nothing due soon" : "\(soon) due soon")
-        subtitle.font = NSFont.systemFont(ofSize: 12)
-        subtitle.textColor = .secondaryLabelColor
-        stack.addArrangedSubview(title)
-        stack.addArrangedSubview(subtitle)
-        
+        }.count
+
+        stack.addArrangedSubview(label("dueNorth",
+                                       font: NSFont.systemFont(ofSize: 20, weight: .bold),
+                                       color: theme.primary))
+        stack.addArrangedSubview(label(soon == 0 ? "Nothing due soon" : "\(soon) due soon",
+                                       font: NSFont.systemFont(ofSize: 12),
+                                       color: theme.secondary))
+
         stack.addArrangedSubview(sectionLabel("CHECKED OUT"))
         for loan in loans.sorted(by: { $0.dueDate < $1.dueDate }) {
             stack.addArrangedSubview(row(color: color(for: urgency(for: loan)),
                                          title: loan.title,
                                          detail: dueText(loan)))
         }
-        
+
         stack.addArrangedSubview(sectionLabel("HOLDS"))
         for hold in holds {
             let (c, d) = holdInfo(hold)
             stack.addArrangedSubview(row(color: c, title: hold.title, detail: d))
         }
+
+        addPinButton(mode: mode)
     }
-    
+
     required init?(coder decoder: NSCoder) { fatalError("not used") }
-    
-    // MARK: helpers
-    
-    private func sectionLabel(_ text: String) -> NSTextField {
+
+    // MARK: pin button
+
+    private func addPinButton(mode: WindowMode) {
+        let pinned = (mode == .alwaysOnTop)
+        let pin = NSButton(title: "📌", target: self, action: #selector(pinClicked))
+        pin.isBordered = false
+        pin.font = NSFont.systemFont(ofSize: 11)
+        pin.wantsLayer = true
+        pin.layer?.cornerRadius = 11
+        pin.layer?.backgroundColor = theme.primary.withAlphaComponent(0.10).cgColor
+        pin.alphaValue = pinned ? 0.95 : 0.45
+        pin.toolTip = pinned ? "Pinned on top. Click to send to desktop."
+                             : "On desktop. Click to float on top."
+        pin.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(pin)
+        NSLayoutConstraint.activate([
+            pin.topAnchor.constraint(equalTo: topAnchor, constant: 12),
+            pin.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
+            pin.widthAnchor.constraint(equalToConstant: 22),
+            pin.heightAnchor.constraint(equalToConstant: 22)
+        ])
+    }
+
+    @objc private func pinClicked() { onTogglePin() }
+
+    // MARK: shape
+
+    private static func roundedMask(radius: CGFloat) -> NSImage {
+        let edge = radius * 2 + 1
+        let image = NSImage(size: NSSize(width: edge, height: edge), flipped: false) { rect in
+            NSColor.black.set()
+            NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius).fill()
+            return true
+        }
+        image.capInsets = NSEdgeInsets(top: radius, left: radius, bottom: radius, right: radius)
+        image.resizingMode = .stretch
+        return image
+    }
+
+    // MARK: building blocks
+
+    private func label(_ text: String, font: NSFont, color: NSColor) -> NSTextField {
         let l = NSTextField(labelWithString: text)
-        l.font = NSFont.systemFont(ofSize: 10, weight: .semibold)
-        l.textColor = .tertiaryLabelColor
+        l.font = font
+        l.textColor = color
+        l.drawsBackground = false
+        l.backgroundColor = .clear
+        l.isBezeled = false
+        l.isBordered = false
+        l.isEditable = false
+        l.isSelectable = false
+        l.lineBreakMode = .byTruncatingTail
         return l
     }
-    
+
+    private func sectionLabel(_ text: String) -> NSTextField {
+        return label(text, font: NSFont.systemFont(ofSize: 10, weight: .bold), color: theme.section)
+    }
+
     private func row(color: NSColor, title: String, detail: String) -> NSView {
         let dot = NSView()
         dot.wantsLayer = true
@@ -79,26 +137,24 @@ final class WidgetView: NSVisualEffectView {
         dot.translatesAutoresizingMaskIntoConstraints = false
         dot.widthAnchor.constraint(equalToConstant: 8).isActive = true
         dot.heightAnchor.constraint(equalToConstant: 8).isActive = true
-        
-        let t = NSTextField(labelWithString: title)
-        t.font = NSFont.systemFont(ofSize: 13, weight: .medium)
-        t.lineBreakMode = .byTruncatingTail
-        let d = NSTextField(labelWithString: detail)
-        d.font = NSFont.systemFont(ofSize: 11)
-        d.textColor = .secondaryLabelColor
-        
+
+        let t = label(title, font: NSFont.systemFont(ofSize: 13, weight: .medium), color: theme.primary)
+        let d = label(detail, font: NSFont.systemFont(ofSize: 11), color: theme.secondary)
+
         let text = NSStackView(views: [t, d])
         text.orientation = .vertical
         text.alignment = .leading
         text.spacing = 1
-        
+
         let h = NSStackView(views: [dot, text])
         h.orientation = .horizontal
         h.alignment = .centerY
         h.spacing = 10
         return h
     }
-    
+
+    // MARK: formatting
+
     private func color(for u: DueUrgency) -> NSColor {
         switch u {
         case .overdue: return .systemRed
@@ -107,7 +163,7 @@ final class WidgetView: NSVisualEffectView {
         case .fine: return .systemGreen
         }
     }
-    
+
     private func dueText(_ loan: Loan) -> String {
         let cal = Calendar.current
         let days = cal.dateComponents([.day],
@@ -123,7 +179,7 @@ final class WidgetView: NSVisualEffectView {
         default: return "Due \(when) (\(days) days)"
         }
     }
-    
+
     private func holdInfo(_ hold: Hold) -> (NSColor, String) {
         switch hold.status {
         case .readyForPickup: return (.systemGreen, "Ready for pickup")
