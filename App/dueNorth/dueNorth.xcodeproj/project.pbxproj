@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		6C32CD1430C94AC00017099C /* dueNorthCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6C32CD1330C94AC00017099C /* dueNorthCore.framework */; };
+		6C32CD1530C94AC00017099C /* dueNorthCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 6C32CD1330C94AC00017099C /* dueNorthCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		6C41D2BD30C9462300E96E7F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C41D2BC30C9462300E96E7F /* AppDelegate.swift */; };
 		6C41D2BF30C9462900E96E7F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6C41D2BE30C9462900E96E7F /* Assets.xcassets */; };
 		6C41D2C230C9462A00E96E7F /* MainMenu.xib in Resources */ = {isa = PBXBuildFile; fileRef = 6C41D2C030C9462A00E96E7F /* MainMenu.xib */; };
@@ -14,7 +16,22 @@
 		6C41D2D530C9477B00E96E7F /* WidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C41D2D430C9477B00E96E7F /* WidgetView.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		6C32CD1630C94AC00017099C /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				6C32CD1530C94AC00017099C /* dueNorthCore.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		6C32CD1330C94AC00017099C /* dueNorthCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = dueNorthCore.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		6C41D2B930C9462300E96E7F /* dueNorth.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = dueNorth.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6C41D2BC30C9462300E96E7F /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		6C41D2BE30C9462900E96E7F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -30,6 +47,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6C32CD1430C94AC00017099C /* dueNorthCore.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -39,6 +57,7 @@
 		6C41D2B030C9462300E96E7F = {
 			isa = PBXGroup;
 			children = (
+				6C32CD1330C94AC00017099C /* dueNorthCore.framework */,
 				6C41D2BB30C9462300E96E7F /* dueNorth */,
 				6C41D2BA30C9462300E96E7F /* Products */,
 			);
@@ -76,6 +95,7 @@
 				6C41D2B530C9462300E96E7F /* Sources */,
 				6C41D2B630C9462300E96E7F /* Frameworks */,
 				6C41D2B730C9462300E96E7F /* Resources */,
+				6C32CD1630C94AC00017099C /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
