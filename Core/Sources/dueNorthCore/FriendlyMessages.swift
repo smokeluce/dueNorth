@@ -1,11 +1,11 @@
 import Foundation
 
 extension ActionOutcome {
-    /// Library error text turned into something readable in the widget.
+    /// The library's own wording, lightly framed. We don't guess at causes.
     public var friendlyFailures: [String] {
         return failures.map { raw in
             switch raw.uppercased() {
-            case "ON HOLD": return "Someone else has this on hold, so it can't be renewed."
+            case "ON HOLD": return "The library wouldn't renew this one (it said: ON HOLD)."
             default: return raw
             }
         }

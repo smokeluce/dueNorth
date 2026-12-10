@@ -11,6 +11,6 @@ final class RenewTests: XCTestCase {
         let o = try BiblioCommonsParser.outcome(from: Data(json.utf8))
         XCTAssertFalse(o.isSuccess)
         XCTAssertEqual(o.failures, ["ON HOLD"])
-        XCTAssertEqual(o.friendlyFailures, ["Someone else has this on hold, so it can't be renewed."])
+        XCTAssertEqual(o.friendlyFailures, ["The library wouldn't renew this one (it said: ON HOLD)."])
     }
 }
