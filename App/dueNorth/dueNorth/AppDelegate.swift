@@ -7,6 +7,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem!
     private var widgetWindow: WidgetWindow!
     private var prefsController: PreferencesWindowController?
+    private var signInController: SignInWindowController?
+    private var refreshTimer: Timer?
+
+    private let data = LiveData()
+    private var shownLoans: [Loan] = []
+    private var shownHolds: [Hold] = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         widgetWindow = WidgetWindow(contentRect: NSRect(x: 0, y: 0, width: 340, height: 440),
@@ -21,32 +27,49 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         applyPreferences()
         widgetWindow.makeKeyAndOrderFront(nil)
+
         NotificationCenter.default.addObserver(self, selector: #selector(applyPreferences),
                                                name: Preferences.didChange, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(dataChanged),
+                                               name: LiveData.didUpdate, object: nil)
 
-        let due = MockData.loans.filter { urgency(for: $0) != .fine }.count
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        statusItem.button?.title = due > 0 ? "📚 \(due)" : "📚"
         statusItem.button?.target = self
         statusItem.button?.action = #selector(statusClicked)
         statusItem.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        updateStatusTitle()
 
         if let item = NSApp.mainMenu?.items.first?.submenu?.items.first(where: { $0.title.hasPrefix("Preferences") }) {
             item.target = self
             item.action = #selector(showPreferences)
         }
+
+        data.onNeedsSignIn = { [weak self] in self?.showSignIn() }
+        data.start()
+
+        refreshTimer = Timer.scheduledTimer(timeInterval: 1800, target: self,
+                                            selector: #selector(refreshNow),
+                                            userInfo: nil, repeats: true)
     }
+
+    // MARK: widget
 
     @objc private func applyPreferences() {
         let mode = Preferences.windowMode
-        widgetWindow.contentView = WidgetView(loans: MockData.loans, holds: MockData.holds,
-                                              theme: Theme.named(Preferences.themeName),
-                                              rounded: Preferences.roundedCorners,
-                                              mode: mode,
-                                              onTogglePin: {
-                                                  Preferences.windowMode =
-                                                      (Preferences.windowMode == .alwaysOnTop) ? .desktop : .alwaysOnTop
-                                              })
+        shownLoans = data.loans
+        shownHolds = data.holds
+
+        let view = WidgetView(loans: data.loans, holds: data.holds,
+                              theme: Theme.named(Preferences.themeName),
+                              rounded: Preferences.roundedCorners,
+                              mode: mode,
+                              onTogglePin: {
+                                  Preferences.windowMode =
+                                      (Preferences.windowMode == .alwaysOnTop) ? .desktop : .alwaysOnTop
+                              })
+        widgetWindow.contentView = view
+        fitWindow(to: view)
+
         switch mode {
         case .alwaysOnTop:
             widgetWindow.level = .floating
@@ -61,19 +84,64 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         DispatchQueue.main.async { self.widgetWindow.invalidateShadow() }
     }
 
+    /// Sizes the window to the content, keeping its top edge where it was.
+    private func fitWindow(to view: NSView) {
+        view.layoutSubtreeIfNeeded()
+        guard let stack = view.subviews.compactMap({ $0 as? NSStackView }).first else { return }
+        let height = min(max(stack.fittingSize.height + 36, 160), 760)
+        var frame = widgetWindow.frame
+        let top = frame.maxY
+        frame.size = NSSize(width: 340, height: height)
+        frame.origin.y = top - height
+        widgetWindow.setFrame(frame, display: true)
+    }
+
+    @objc private func dataChanged() {
+        if data.loans != shownLoans || data.holds != shownHolds {
+            applyPreferences()
+        }
+        updateStatusTitle()
+    }
+
+    private func updateStatusTitle() {
+        let due = data.loans.filter { urgency(for: $0) != .fine }.count
+        statusItem.button?.title = due > 0 ? "\u{1F4DA} \(due)" : "\u{1F4DA}"
+    }
+
+    // MARK: status item and menu
+
     @objc private func statusClicked() {
         if NSApp.currentEvent?.type == .rightMouseUp { showMenu() } else { toggleWidget() }
     }
 
     private func showMenu() {
         let menu = NSMenu()
+
+        let status = menu.addItem(withTitle: data.statusText, action: nil, keyEquivalent: "")
+        status.isEnabled = false
+        menu.addItem(NSMenuItem.separator())
+
         let toggle = menu.addItem(withTitle: widgetWindow.isVisible ? "Hide widget" : "Show widget",
                                   action: #selector(toggleWidget), keyEquivalent: "")
         toggle.target = self
-        let prefs = menu.addItem(withTitle: "Preferences…", action: #selector(showPreferences), keyEquivalent: ",")
+
+        let refresh = menu.addItem(withTitle: "Refresh now", action: #selector(refreshNow), keyEquivalent: "r")
+        refresh.target = self
+
+        if data.isSignedIn {
+            let out = menu.addItem(withTitle: "Sign out", action: #selector(signOutNow), keyEquivalent: "")
+            out.target = self
+        } else {
+            let signIn = menu.addItem(withTitle: "Sign in...", action: #selector(signInNow), keyEquivalent: "")
+            signIn.target = self
+        }
+
+        menu.addItem(NSMenuItem.separator())
+        let prefs = menu.addItem(withTitle: "Preferences...", action: #selector(showPreferences), keyEquivalent: ",")
         prefs.target = self
         menu.addItem(NSMenuItem.separator())
         menu.addItem(withTitle: "Quit dueNorth", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+
         statusItem.menu = menu
         statusItem.button?.performClick(nil)
         statusItem.menu = nil
@@ -87,9 +155,28 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    @objc private func refreshNow() { data.refresh() }
+    @objc private func signInNow() { showSignIn() }
+    @objc private func signOutNow() { data.signOut() }
+
     @objc private func showPreferences() {
         if prefsController == nil { prefsController = PreferencesWindowController() }
         NSApp.activate(ignoringOtherApps: true)
         prefsController?.showWindow(nil)
+    }
+
+    // MARK: sign-in
+
+    private func showSignIn() {
+        if let existing = signInController, existing.window?.isVisible == true {
+            NSApp.activate(ignoringOtherApps: true)
+            existing.window?.makeKeyAndOrderFront(nil)
+            return
+        }
+        let controller = SignInWindowController { [weak self] session in
+            self?.data.adopt(session)
+        }
+        signInController = controller
+        controller.show()
     }
 }

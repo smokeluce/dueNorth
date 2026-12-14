@@ -4,4 +4,7 @@
    <FileRef
       location = "group:Core/dueNorthCore.xcodeproj">
    </FileRef>
+   <FileRef
+      location = "group:App/dueNorth/dueNorth.xcodeproj">
+   </FileRef>
 </Workspace>
