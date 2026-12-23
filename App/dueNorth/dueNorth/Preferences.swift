@@ -72,6 +72,10 @@ enum Preferences {
         get { return defaults.object(forKey: "roundedCorners") as? Bool ?? true }
         set { defaults.set(newValue, forKey: "roundedCorners"); notify() }
     }
+    static var staySignedIn: Bool {
+        get { return defaults.object(forKey: "staySignedIn") as? Bool ?? true }
+        set { defaults.set(newValue, forKey: "staySignedIn"); notify() }
+    }
     static var windowMode: WindowMode {
         get { return WindowMode(rawValue: defaults.integer(forKey: "windowMode")) ?? .alwaysOnTop }
         set { defaults.set(newValue.rawValue, forKey: "windowMode"); notify() }

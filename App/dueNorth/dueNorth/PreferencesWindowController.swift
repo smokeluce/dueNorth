@@ -8,9 +8,10 @@ final class PreferencesWindowController: NSWindowController {
     private let themePopup = NSPopUpButton(frame: .zero, pullsDown: false)
     private let modePopup = NSPopUpButton(frame: .zero, pullsDown: false)
     private let roundedCheck = NSButton(checkboxWithTitle: "Rounded corners", target: nil, action: nil)
+    private let staySignedInCheck = NSButton(checkboxWithTitle: "Stay signed in (refresh every 5 minutes)", target: nil, action: nil)
 
     init() {
-        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 420, height: 170),
+        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 420, height: 210),
                          styleMask: [.titled, .closable], backing: .buffered, defer: false)
         w.title = "dueNorth Preferences"
         w.isReleasedWhenClosed = false
@@ -37,10 +38,13 @@ final class PreferencesWindowController: NSWindowController {
 
         roundedCheck.target = self
         roundedCheck.action = #selector(roundedChanged)
+        staySignedInCheck.target = self
+        staySignedInCheck.action = #selector(staySignedInChanged)
 
         let rows = NSStackView(views: [labeled("Theme", themePopup),
                                        labeled("Window", modePopup),
-                                       labeled("", roundedCheck)])
+                                       labeled("", roundedCheck),
+                                       labeled("", staySignedInCheck)])
         rows.orientation = .vertical
         rows.alignment = .leading
         rows.spacing = 14
@@ -59,6 +63,7 @@ final class PreferencesWindowController: NSWindowController {
         themePopup.selectItem(withTitle: Preferences.themeName)
         modePopup.selectItem(at: Preferences.windowMode.rawValue)
         roundedCheck.state = Preferences.roundedCorners ? .on : .off
+        staySignedInCheck.state = Preferences.staySignedIn ? .on : .off
     }
 
     private func labeled(_ text: String, _ control: NSView) -> NSView {
@@ -77,6 +82,9 @@ final class PreferencesWindowController: NSWindowController {
     }
     @objc private func modeChanged() {
         if let m = WindowMode(rawValue: modePopup.indexOfSelectedItem) { Preferences.windowMode = m }
+    }
+    @objc private func staySignedInChanged() {
+        Preferences.staySignedIn = (staySignedInCheck.state == .on)
     }
     @objc private func roundedChanged() {
         Preferences.roundedCorners = (roundedCheck.state == .on)

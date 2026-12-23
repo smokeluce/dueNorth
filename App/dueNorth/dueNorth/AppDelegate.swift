@@ -47,14 +47,32 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         data.onNeedsSignIn = { [weak self] in self?.showSignIn() }
         data.start()
 
-        refreshTimer = Timer.scheduledTimer(timeInterval: 1800, target: self,
-                                            selector: #selector(refreshNow),
-                                            userInfo: nil, repeats: true)
+        scheduleRefreshTimer()
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(systemDidWake),
+            name: NSWorkspace.didWakeNotification, object: nil)
     }
 
     // MARK: widget
 
+    /// Stay signed in: refresh every 5 minutes, which also keeps the library
+    /// session alive (observed to survive at least 30 minutes idle).
+    /// Off: relaxed 30-minute refresh, session may expire between refreshes.
+    private func scheduleRefreshTimer() {
+        refreshTimer?.invalidate()
+        let interval: TimeInterval = Preferences.staySignedIn ? 300 : 1800
+        refreshTimer = Timer.scheduledTimer(timeInterval: interval, target: self,
+                                            selector: #selector(refreshNow),
+                                            userInfo: nil, repeats: true)
+    }
+
+    @objc private func systemDidWake() {
+        if Preferences.staySignedIn { data.refresh() }
+        scheduleRefreshTimer()
+    }
+
     @objc private func applyPreferences() {
+        scheduleRefreshTimer()
         let mode = Preferences.windowMode
         shownLoans = data.loans
         shownHolds = data.holds
