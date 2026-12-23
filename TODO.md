@@ -8,24 +8,25 @@
 - [x] Pin button, kept in sync with Preferences
 - [x] Sign-in through a web view; session read from the saved cookies
 - [x] Live loans and holds in the widget, auto-sized to fit
-- [x] Menu bar count, right-click menu, refresh every 30 minutes
+- [x] Menu bar count, right-click menu, timed refresh
 - [x] Docs: README (with disclaimer), architecture, API notes
+- [x] "Stay signed in" preference (on by default) with 5-minute keep-alive
+      refresh and refresh on wake; off keeps the relaxed 30-minute refresh
+      (verified 2026-12-22: no sign-in popup after 30 minutes)
 
 ## Sessions and staying signed in
 
-The library's session probably expires after about 10 to 15 minutes of
-inactivity. The app refreshes every 30 minutes, so the session can expire
-between refreshes and the sign-in window reappears.
+The library session was observed to survive at least 30 minutes idle, but a
+40-minute refresh interval still let it expire. Refreshing every 5 minutes
+keeps it alive.
 
 - [ ] Time the real session lifetime (sign in, then check after 5, 10, 15, 20
       minutes whether the website still works) and record it in docs/API-NOTES.md
-- [ ] "Stay signed in" preference: on by default, can be turned off
-- [ ] Keep-alive: while "Stay signed in" is on, refresh more often than the
-      session timeout (for example every 5 to 8 minutes) so the session never
-      goes idle. When it is off, keep the relaxed 30-minute refresh and let the
-      session expire normally
-- [ ] Back off politely: slow down or stop polling after errors, and pause while
-      the Mac is asleep
+- [x] "Stay signed in" preference: on by default, can be turned off
+- [x] Keep-alive: while "Stay signed in" is on, refresh every 5 minutes so the
+      session never goes idle. When it is off, keep the relaxed 30-minute
+      refresh and let the session expire normally. Refresh on wake too
+- [ ] Back off politely: slow down or stop polling after errors
 - [ ] Silent re-login from the Keychain when a session does expire (needs the
       login form field names: look for the `dueNorth login form:` line in the
       Xcode console)
