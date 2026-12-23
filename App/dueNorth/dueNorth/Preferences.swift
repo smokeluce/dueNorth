@@ -21,6 +21,8 @@ struct Theme {
     let primary: NSColor
     let secondary: NSColor
     let section: NSColor
+    var card: NSColor { return primary.withAlphaComponent(0.07) }
+    var cardBorder: NSColor { return primary.withAlphaComponent(0.12) }
 
     var appearance: NSAppearance? {
         guard let n = appearanceName else { return nil }

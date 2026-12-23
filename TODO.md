@@ -8,25 +8,24 @@
 - [x] Pin button, kept in sync with Preferences
 - [x] Sign-in through a web view; session read from the saved cookies
 - [x] Live loans and holds in the widget, auto-sized to fit
-- [x] Menu bar count, right-click menu, timed refresh
+- [x] Menu bar count, right-click menu, refresh every 30 minutes
 - [x] Docs: README (with disclaimer), architecture, API notes
-- [x] "Stay signed in" preference (on by default) with 5-minute keep-alive
-      refresh and refresh on wake; off keeps the relaxed 30-minute refresh
-      (verified 2026-12-22: no sign-in popup after 30 minutes)
 
 ## Sessions and staying signed in
 
-The library session was observed to survive at least 30 minutes idle, but a
-40-minute refresh interval still let it expire. Refreshing every 5 minutes
-keeps it alive.
+The library's session probably expires after about 10 to 15 minutes of
+inactivity. The app refreshes every 30 minutes, so the session can expire
+between refreshes and the sign-in window reappears.
 
 - [ ] Time the real session lifetime (sign in, then check after 5, 10, 15, 20
       minutes whether the website still works) and record it in docs/API-NOTES.md
-- [x] "Stay signed in" preference: on by default, can be turned off
-- [x] Keep-alive: while "Stay signed in" is on, refresh every 5 minutes so the
-      session never goes idle. When it is off, keep the relaxed 30-minute
-      refresh and let the session expire normally. Refresh on wake too
-- [ ] Back off politely: slow down or stop polling after errors
+- [ ] "Stay signed in" preference: on by default, can be turned off
+- [ ] Keep-alive: while "Stay signed in" is on, refresh more often than the
+      session timeout (for example every 5 to 8 minutes) so the session never
+      goes idle. When it is off, keep the relaxed 30-minute refresh and let the
+      session expire normally
+- [ ] Back off politely: slow down or stop polling after errors, and pause while
+      the Mac is asleep
 - [ ] Silent re-login from the Keychain when a session does expire (needs the
       login form field names: look for the `dueNorth login form:` line in the
       Xcode console)
@@ -43,6 +42,7 @@ keeps it alive.
 - [ ] Suspend and reactivate buttons for holds
 - [ ] Status line in the widget when signed out or when a refresh fails
 - [ ] Refresh when the widget is shown, not only on the timer
+- [ ] Widget position persistence (verify setFrameAutosaveName actually restores; reported 2026-12-23)
 - [ ] Due-date reminders (NSUserNotification on 10.13)
 
 ## Known issues
@@ -66,7 +66,8 @@ keeps it alive.
 
 ## Catalog browser
 
-- [ ] Search window with typeahead suggestions (the suggest endpoint needed no
+- [x] Catalog search window: cards, thumbs/placeholders, Hold right-aligned, click-for-detail card (summary/edition/publisher/copies/branches), resize reflow (2026-12-23)
+- [ ] Search typeahead suggestions (the suggest endpoint needed no
       auth headers in the capture)
 - [ ] Search type picker: keyword, title, author, series, subject, tag
 - [ ] Results with format, availability and hold counts
@@ -92,7 +93,7 @@ keeps it alive.
 
 - [ ] Add a screenshot to `docs/images/widget.png` (use MockData so it does not
       show what you borrow) and enable it in the README
-- [ ] App icon
+- [x] App icon (compass over book, 2026-12-23)
 - [ ] Decide whether to track the generated Core Xcode project
 - [ ] Pick a license
 

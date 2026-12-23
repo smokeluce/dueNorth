@@ -110,6 +110,67 @@ final class LiveData {
         refresh()
     }
 
+    func renew(_ loan: Loan) {
+        guard let client = client else { return }
+        statusText = "Renewing..."
+        post()
+        client.renew([loan]) { [weak self] result in
+            DispatchQueue.main.async {
+                switch result {
+                case .success(let outcome):
+                    self?.statusText = outcome.friendlyFailures.first ?? "Renewed"
+                case .failure(let error):
+                    self?.statusText = "Couldn't renew: " + (self?.describe(error) ?? "")
+                }
+                self?.post()
+                if case .success(let outcome) = result, outcome.isSuccess { self?.refresh() }
+            }
+        }
+    }
+
+    func cancel(_ hold: Hold) {
+        guard let client = client else { return }
+        statusText = "Cancelling hold..."
+        post()
+        client.cancel([hold]) { [weak self] result in
+            DispatchQueue.main.async {
+                switch result {
+                case .success(let outcome):
+                    self?.statusText = outcome.friendlyFailures.first ?? "Hold cancelled"
+                case .failure(let error):
+                    self?.statusText = "Couldn't cancel: " + (self?.describe(error) ?? "")
+                }
+                self?.post()
+                if case .success(let outcome) = result, outcome.isSuccess { self?.refresh() }
+            }
+        }
+    }
+
+    func search(_ query: String, completion: @escaping (Result<[CatalogItem]>) -> Void) {
+        guard let client = client else { completion(.failure(ClientError.notSignedIn)); return }
+        client.search(query, completion: completion)
+    }
+
+    func detail(_ item: CatalogItem, completion: @escaping (Result<ItemDetail>) -> Void) {
+        guard let client = client else { completion(.failure(ClientError.notSignedIn)); return }
+        client.detail(item, completion: completion)
+    }
+
+    func placeHold(_ item: CatalogItem, completion: @escaping (String) -> Void) {
+        guard let client = client else { completion("Not signed in"); return }
+        client.placeHold(item) { [weak self] result in
+            DispatchQueue.main.async {
+                switch result {
+                case .success(let outcome):
+                    completion(outcome.friendlyFailures.first ?? "Hold placed")
+                    if outcome.isSuccess { self?.refresh() }
+                case .failure(let error):
+                    completion("Couldn't place hold: " + (self?.describe(error) ?? ""))
+                }
+            }
+        }
+    }
+
     func signOut() {
         client = nil
         isSignedIn = false
@@ -169,6 +230,7 @@ final class LiveData {
 
         if let error = failure {
             if case ClientError.notSignedIn = error {
+                NSLog("dueNorth session expired, age %.0f min", Date().timeIntervalSince(sessionStarted)/60)
                 client = nil
                 isSignedIn = false
                 if Date().timeIntervalSince(sessionStarted) < 20 {
@@ -180,6 +242,7 @@ final class LiveData {
                 }
                 return
             }
+            NSLog("dueNorth refresh failed, session age %.0f min: %@", Date().timeIntervalSince(sessionStarted)/60, describe(error))
             statusText = "Couldn't refresh: " + describe(error)
             post()
             return
@@ -188,6 +251,7 @@ final class LiveData {
         loans = newLoans ?? []
         holds = newHolds ?? []
         statusText = "Updated " + LiveData.timeFormatter.string(from: Date())
+        NSLog("dueNorth refresh ok, session age %.0f min", Date().timeIntervalSince(sessionStarted)/60)
         post()
     }
 

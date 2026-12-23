@@ -2,17 +2,19 @@ import Cocoa
 import dueNorthCore
 
 @NSApplicationMain
-class AppDelegate: NSObject, NSApplicationDelegate {
+	class AppDelegate: NSObject, NSApplicationDelegate {
 
     private var statusItem: NSStatusItem!
     private var widgetWindow: WidgetWindow!
     private var prefsController: PreferencesWindowController?
     private var signInController: SignInWindowController?
+    private var searchController: SearchWindowController?
     private var refreshTimer: Timer?
 
     private let data = LiveData()
     private var shownLoans: [Loan] = []
     private var shownHolds: [Hold] = []
+    private var shownStatus = ""
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         widgetWindow = WidgetWindow(contentRect: NSRect(x: 0, y: 0, width: 340, height: 440),
@@ -81,10 +83,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                               theme: Theme.named(Preferences.themeName),
                               rounded: Preferences.roundedCorners,
                               mode: mode,
+                              status: data.statusText,
                               onTogglePin: {
                                   Preferences.windowMode =
                                       (Preferences.windowMode == .alwaysOnTop) ? .desktop : .alwaysOnTop
-                              })
+                              },
+                              onRenew: { [weak self] loan in self?.data.renew(loan) },
+                              onCancel: { [weak self] hold in self?.data.cancel(hold) })
         widgetWindow.contentView = view
         fitWindow(to: view)
 
@@ -115,7 +120,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func dataChanged() {
-        if data.loans != shownLoans || data.holds != shownHolds {
+        if data.loans != shownLoans || data.holds != shownHolds || data.statusText != shownStatus {
+            shownStatus = data.statusText
             applyPreferences()
         }
         updateStatusTitle()
@@ -146,6 +152,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let refresh = menu.addItem(withTitle: "Refresh now", action: #selector(refreshNow), keyEquivalent: "r")
         refresh.target = self
 
+        let search = menu.addItem(withTitle: "Search catalog...", action: #selector(showSearch), keyEquivalent: "f")
+        search.target = self
+
         if data.isSignedIn {
             let out = menu.addItem(withTitle: "Sign out", action: #selector(signOutNow), keyEquivalent: "")
             out.target = self
@@ -174,6 +183,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func refreshNow() { data.refresh() }
+    @objc private func showSearch() {
+        if searchController == nil { searchController = SearchWindowController(data: data) }
+        NSApp.activate(ignoringOtherApps: true)
+        searchController?.showWindow(nil)
+    }
     @objc private func signInNow() { showSignIn() }
     @objc private func signOutNow() { data.signOut() }
 

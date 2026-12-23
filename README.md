@@ -1,3 +1,5 @@
+![dueNorth](Assets/icon.png)
+
 # dueNorth
 
 ![Platform](https://img.shields.io/badge/platform-macOS%2010.13%2B-lightgrey)
@@ -34,17 +36,16 @@ Working now:
 - Widget sizes itself to its content
 - Menu bar item with a due-soon count; right-click for Refresh, Sign in/out,
   Preferences, Quit
-- "Stay signed in" (on by default): refreshes every 5 minutes, which also
-  keeps the library session alive, and refreshes again when the Mac wakes.
-  Turn it off for a relaxed 30-minute refresh instead
+- Automatic refresh every 30 minutes
 - Preferences: five themes, rounded or square corners, window mode (always on
-  top, desktop widget, or normal window), stay signed in
+  top, desktop widget, or normal window)
 - Pin button on the widget to switch between on top and on the desktop
 
 Planned (see [TODO.md](TODO.md)):
 
 - Renew buttons on loans and Cancel buttons on holds
-- Keychain-backed autofill / silent re-login so you do not sign in every launch
+- A "Stay signed in" option (on by default, can be turned off) with session
+  keep-alive, and Keychain-backed autofill so you do not sign in every launch
 - Due-date reminders and notifications
 - Catalog search, format filters, and placing holds
 

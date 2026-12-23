@@ -153,6 +153,36 @@ public final class BiblioCommonsClient: LibraryClient {
         perform(req) { completion(BiblioCommonsClient.decode($0, BiblioCommonsParser.outcome)) }
     }
 
+    public func search(_ query: String, completion: @escaping (Result<[CatalogItem]>) -> Void) {
+        let body: [String: Any] = ["query": query, "searchType": "smart", "view": "grouped"]
+        let req = makeRequest(method: "POST", path: "bibs/search", query: [], body: body)
+        perform(req) { completion(BiblioCommonsClient.decode($0, BiblioCommonsParser.searchResults)) }
+    }
+
+    public func placeHold(_ item: CatalogItem, branchId: String = "EC",
+                          completion: @escaping (Result<ActionOutcome>) -> Void) {
+        let body: [String: Any] = ["metadataId": item.id, "materialType": "PHYSICAL",
+                                   "accountId": session.accountId, "enableSingleClickHolds": false,
+                                   "materialParams": ["branchId": branchId, "expiryDate": NSNull(),
+                                                      "errorMessageLocale": "en-US"]]
+        let req = makeRequest(method: "POST", path: "holds", query: [], body: body)
+        perform(req) { completion(BiblioCommonsClient.decode($0, BiblioCommonsParser.outcome)) }
+    }
+
+    public func detail(_ item: CatalogItem, completion: @escaping (Result<ItemDetail>) -> Void) {
+        let disc = makeRequest(method: "GET", path: "bibs/\(item.id)/discovery", query: [], body: nil)
+        perform(disc) { [weak self] r1 in
+            guard let self = self else { return }
+            let avail = self.makeRequest(method: "GET", path: "bibs/\(item.id)/availability", query: [], body: nil)
+            self.perform(avail) { r2 in
+                completion(BiblioCommonsClient.decode(r1) { d1 in
+                    let d2 = (try? r2.get()) ?? Data()
+                    return BiblioCommonsParser.detail(discovery: d1, availability: d2, itemId: item.id)
+                })
+            }
+        }
+    }
+
     // MARK: plumbing
 
     func makeRequest(method: String, path: String, query: [(String, String)],

@@ -41,9 +41,14 @@ public struct CatalogItem: Equatable {
     public let author: String?
     public let format: String?
     public let available: Bool
-    public init(id: String, title: String, author: String?, format: String?, available: Bool) {
+    public let subtitle: String?
+    public let year: String?
+    public let jacketURL: String?
+    public init(id: String, title: String, author: String?, format: String?, available: Bool,
+                subtitle: String? = nil, year: String? = nil, jacketURL: String? = nil) {
         self.id = id; self.title = title; self.author = author
         self.format = format; self.available = available
+        self.subtitle = subtitle; self.year = year; self.jacketURL = jacketURL
     }
 }
 
@@ -59,4 +64,19 @@ public struct Credentials: Equatable {
 public enum Result<T> {
     case success(T)
     case failure(Error)
+    public func get() throws -> T {
+        switch self { case .success(let v): return v; case .failure(let e): throw e }
+    }
+}
+
+public struct ItemDetail: Equatable {
+    public let summary: String?
+    public let edition: String?
+    public let publisher: String?
+    public let copiesLine: String?
+    public let branchLines: [String]
+    public init(summary: String?, edition: String?, publisher: String?, copiesLine: String?, branchLines: [String]) {
+        self.summary = summary; self.edition = edition; self.publisher = publisher
+        self.copiesLine = copiesLine; self.branchLines = branchLines
+    }
 }
