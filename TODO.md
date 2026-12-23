@@ -93,7 +93,8 @@ between refreshes and the sign-in window reappears.
 
 - [ ] Add a screenshot to `docs/images/widget.png` (use MockData so it does not
       show what you borrow) and enable it in the README
-- [x] App icon (compass over book, 2026-12-23)
+- [x] App icon assets (compass over book, 2026-12-23)
+- [x] AppIcon in Dock (⇧⌘K clean), template StatusIcon menu bar, Dock toggle in right-click menu (2026-12-23)
 - [ ] Decide whether to track the generated Core Xcode project
 - [ ] Pick a license
 

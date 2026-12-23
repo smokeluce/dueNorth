@@ -26,18 +26,6 @@
     },
     {
       "idiom": "mac",
-      "size": "64x64",
-      "scale": "1x",
-      "filename": "icon_64x64@1x.png"
-    },
-    {
-      "idiom": "mac",
-      "size": "64x64",
-      "scale": "2x",
-      "filename": "icon_64x64@2x.png"
-    },
-    {
-      "idiom": "mac",
       "size": "128x128",
       "scale": "1x",
       "filename": "icon_128x128@1x.png"
@@ -71,12 +59,6 @@
       "size": "512x512",
       "scale": "2x",
       "filename": "icon_512x512@2x.png"
-    },
-    {
-      "idiom": "mac",
-      "size": "1024x1024",
-      "scale": "1x",
-      "filename": "icon_1024x1024@1x.png"
     }
   ],
   "info": {

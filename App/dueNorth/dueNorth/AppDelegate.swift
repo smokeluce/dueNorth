@@ -2,7 +2,7 @@ import Cocoa
 import dueNorthCore
 
 @NSApplicationMain
-	class AppDelegate: NSObject, NSApplicationDelegate {
+class AppDelegate: NSObject, NSApplicationDelegate {
 
     private var statusItem: NSStatusItem!
     private var widgetWindow: WidgetWindow!
@@ -17,6 +17,7 @@ import dueNorthCore
     private var shownStatus = ""
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.setActivationPolicy(UserDefaults.standard.bool(forKey: "showDockIcon") ? .regular : .accessory)
         widgetWindow = WidgetWindow(contentRect: NSRect(x: 0, y: 0, width: 340, height: 440),
                                     styleMask: [.borderless], backing: .buffered, defer: false)
         widgetWindow.isOpaque = false
@@ -39,6 +40,11 @@ import dueNorthCore
         statusItem.button?.target = self
         statusItem.button?.action = #selector(statusClicked)
         statusItem.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        if let icon = NSImage(named: "StatusIcon") {
+            icon.isTemplate = true
+            statusItem.button?.image = icon
+            statusItem.button?.imagePosition = .imageLeft
+        }
         updateStatusTitle()
 
         if let item = NSApp.mainMenu?.items.first?.submenu?.items.first(where: { $0.title.hasPrefix("Preferences") }) {
@@ -129,7 +135,7 @@ import dueNorthCore
 
     private func updateStatusTitle() {
         let due = data.loans.filter { urgency(for: $0) != .fine }.count
-        statusItem.button?.title = due > 0 ? "\u{1F4DA} \(due)" : "\u{1F4DA}"
+        statusItem.button?.title = due > 0 ? " \(due)" : ""
     }
 
     // MARK: status item and menu
@@ -167,6 +173,9 @@ import dueNorthCore
         let prefs = menu.addItem(withTitle: "Preferences...", action: #selector(showPreferences), keyEquivalent: ",")
         prefs.target = self
         menu.addItem(NSMenuItem.separator())
+        let dock = menu.addItem(withTitle: "Show Dock icon", action: #selector(toggleDock), keyEquivalent: "")
+        dock.target = self
+        dock.state = UserDefaults.standard.bool(forKey: "showDockIcon") ? .on : .off
         menu.addItem(withTitle: "Quit dueNorth", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 
         statusItem.menu = menu
@@ -182,6 +191,12 @@ import dueNorthCore
         }
     }
 
+    @objc private func toggleDock() {
+        let show = !UserDefaults.standard.bool(forKey: "showDockIcon")
+        UserDefaults.standard.set(show, forKey: "showDockIcon")
+        NSApp.setActivationPolicy(show ? .regular : .accessory)
+        if show { NSApp.activate(ignoringOtherApps: true) }
+    }
     @objc private func refreshNow() { data.refresh() }
     @objc private func showSearch() {
         if searchController == nil { searchController = SearchWindowController(data: data) }
