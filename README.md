@@ -17,6 +17,9 @@ window that can float on top or sit on the desktop.
 Built for macOS High Sierra (10.13) with AppKit, and designed so the logic can
 move to other platforms later.
 
+Made in Eau Claire, for MORE libraries across western Wisconsin — and
+likely any BiblioCommons system with a different subdomain.
+
 <!-- Add a screenshot at docs/images/widget.png and uncomment the next line.
      Tip: use MockData for the screenshot so it does not show what you borrow.
 ![dueNorth widget](docs/images/widget.png)
