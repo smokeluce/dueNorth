@@ -172,6 +172,8 @@ final class WidgetView: NSVisualEffectView {
         let t = label(title, font: NSFont.systemFont(ofSize: 13, weight: .medium), color: theme.primary)
         let d = label(detail, font: NSFont.systemFont(ofSize: 11), color: theme.secondary)
 
+        t.toolTip = title
+        d.toolTip = title
         let text = NSStackView(views: [t, d])
         text.orientation = .vertical
         text.alignment = .leading
@@ -189,6 +191,7 @@ final class WidgetView: NSVisualEffectView {
         h.alignment = .centerY
         h.distribution = .fill
         h.spacing = 10
+        h.toolTip = title
         return h
     }
 
