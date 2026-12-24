@@ -176,15 +176,18 @@ final class WidgetView: NSVisualEffectView {
         text.orientation = .vertical
         text.alignment = .leading
         text.spacing = 1
+        text.setContentHuggingPriority(.defaultLow, for: .horizontal)
 
         var views: [NSView] = [dot, text]
         if let buttonTitle = buttonTitle, let action = action {
             let b = PillButton(title: buttonTitle, theme: theme, action: action)
+            b.setContentHuggingPriority(.required, for: .horizontal)
             views.append(b)
         }
         let h = NSStackView(views: views)
         h.orientation = .horizontal
         h.alignment = .centerY
+        h.distribution = .fill
         h.spacing = 10
         return h
     }

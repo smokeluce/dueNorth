@@ -10,6 +10,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var signInController: SignInWindowController?
     private var searchController: SearchWindowController?
     private var refreshTimer: Timer?
+    private var toastWindow: NSWindow?
 
     private let data = LiveData()
     private var shownLoans: [Loan] = []
@@ -29,7 +30,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         widgetWindow.setFrameAutosaveName("dueNorthWidget")
 
         applyPreferences()
-        widgetWindow.makeKeyAndOrderFront(nil)
+        if KeychainStore.load() == nil { widgetWindow.makeKeyAndOrderFront(nil) }
 
         NotificationCenter.default.addObserver(self, selector: #selector(applyPreferences),
                                                name: Preferences.didChange, object: nil)
@@ -40,11 +41,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem.button?.target = self
         statusItem.button?.action = #selector(statusClicked)
         statusItem.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
-        if let icon = NSImage(named: "StatusIcon") {
-            icon.isTemplate = true
-            statusItem.button?.image = icon
-            statusItem.button?.imagePosition = .imageLeft
-        }
         updateStatusTitle()
 
         if let item = NSApp.mainMenu?.items.first?.submenu?.items.first(where: { $0.title.hasPrefix("Preferences") }) {
@@ -135,7 +131,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func updateStatusTitle() {
         let due = data.loans.filter { urgency(for: $0) != .fine }.count
-        statusItem.button?.title = due > 0 ? " \(due)" : ""
+        statusItem.button?.title = due > 0 ? "\u{1F4DA} \(due)" : "\u{1F4DA}"
     }
 
     // MARK: status item and menu
@@ -161,12 +157,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let search = menu.addItem(withTitle: "Search catalog...", action: #selector(showSearch), keyEquivalent: "f")
         search.target = self
 
+        let signIn = menu.addItem(withTitle: "Sign in...", action: #selector(signInNow), keyEquivalent: "")
+        signIn.target = self
         if data.isSignedIn {
             let out = menu.addItem(withTitle: "Sign out", action: #selector(signOutNow), keyEquivalent: "")
             out.target = self
-        } else {
-            let signIn = menu.addItem(withTitle: "Sign in...", action: #selector(signInNow), keyEquivalent: "")
-            signIn.target = self
         }
 
         menu.addItem(NSMenuItem.separator())
@@ -203,7 +198,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
         searchController?.showWindow(nil)
     }
-    @objc private func signInNow() { showSignIn() }
+    @objc private func signInNow() { showSignIn(forceWindow: true) }
     @objc private func signOutNow() { data.signOut() }
 
     @objc private func showPreferences() {
@@ -214,16 +209,66 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     // MARK: sign-in
 
-    private func showSignIn() {
+    private func showSignIn(forceWindow: Bool = false) {
         if let existing = signInController, existing.window?.isVisible == true {
             NSApp.activate(ignoringOtherApps: true)
             existing.window?.makeKeyAndOrderFront(nil)
             return
         }
         let controller = SignInWindowController { [weak self] session in
+            self?.hideToast()
+            self?.widgetWindow.makeKeyAndOrderFront(nil)
             self?.data.adopt(session)
         }
         signInController = controller
-        controller.show()
+        if !forceWindow && KeychainStore.load() != nil {
+            showToast("dueNorth logging in\u{2026}")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 20) { [weak self] in self?.hideToast() }
+        } else {
+            controller.show()
+        }
+    }
+
+    private func showToast(_ text: String) {
+        hideToast()
+        guard let screen = NSScreen.main else { return }
+        let w: CGFloat = 280, h: CGFloat = 36
+        let frame = NSRect(x: screen.visibleFrame.midX - w / 2,
+                           y: screen.visibleFrame.minY + 24, width: w, height: h)
+        let win = NSWindow(contentRect: frame, styleMask: [.borderless],
+                           backing: .buffered, defer: false)
+        win.isOpaque = false
+        win.backgroundColor = .clear
+        win.level = .floating
+        win.ignoresMouseEvents = true
+        win.alphaValue = 0.72
+        let effect = NSVisualEffectView(frame: NSRect(x: 0, y: 0, width: w, height: h))
+        effect.material = .popover
+        effect.blendingMode = .behindWindow
+        effect.state = .active
+        effect.wantsLayer = true
+        effect.layer?.cornerRadius = 18
+        effect.layer?.masksToBounds = true
+        let mask = NSImage(size: NSSize(width: 37, height: 37), flipped: false) { rect in
+            NSColor.black.set()
+            NSBezierPath(roundedRect: rect, xRadius: 18, yRadius: 18).fill()
+            return true
+        }
+        mask.capInsets = NSEdgeInsets(top: 18, left: 18, bottom: 18, right: 18)
+        mask.resizingMode = .stretch
+        effect.maskImage = mask
+        let label = NSTextField(labelWithString: text)
+        label.font = NSFont.systemFont(ofSize: 13, weight: .medium)
+        label.alignment = .center
+        label.frame = NSRect(x: 0, y: 9, width: w, height: 18)
+        effect.addSubview(label)
+        win.contentView = effect
+        win.orderFrontRegardless()
+        toastWindow = win
+    }
+
+    private func hideToast() {
+        toastWindow?.orderOut(nil)
+        toastWindow = nil
     }
 }

@@ -7,6 +7,7 @@ final class SearchWindowController: NSWindowController {
     private let status = NSTextField(labelWithString: "")
     private let stack = NSStackView()
     private let detailText = NSTextField(labelWithString: "Select a result for details.")
+    private let detailThumb = NSImageView()
 
     init(data: LiveData) {
         self.data = data
@@ -41,7 +42,7 @@ final class SearchWindowController: NSWindowController {
         stack.translatesAutoresizingMaskIntoConstraints = false
         scroll.translatesAutoresizingMaskIntoConstraints = false
 
-        detailText.maximumNumberOfLines = 6
+        detailText.maximumNumberOfLines = 0
         detailText.lineBreakMode = .byWordWrapping
         detailText.cell?.wraps = true
         detailText.cell?.isScrollable = false
@@ -50,13 +51,21 @@ final class SearchWindowController: NSWindowController {
         let detailScroll = NSScrollView()
         detailScroll.hasVerticalScroller = true
         detailScroll.wantsLayer = true
-        detailScroll.layer?.cornerRadius = 12
+        detailScroll.layer?.cornerRadius = 0
         detailScroll.layer?.borderWidth = 1
-        detailScroll.layer?.borderColor = NSColor(calibratedWhite: 0.65, alpha: 1).cgColor
+        detailScroll.layer?.borderColor = NSColor(calibratedWhite: 0.45, alpha: 1).cgColor
         detailScroll.layer?.backgroundColor = NSColor(calibratedWhite: 0.97, alpha: 1).cgColor
         detailScroll.layer?.masksToBounds = true
-        detailScroll.drawsBackground = false
-        detailScroll.documentView = detailText
+        detailScroll.drawsBackground = true
+        detailScroll.backgroundColor = NSColor(calibratedWhite: 0.97, alpha: 1)
+        detailThumb.imageScaling = .scaleProportionallyUpOrDown
+        detailThumb.translatesAutoresizingMaskIntoConstraints = false
+        let detailRow = NSStackView(views: [detailThumb, detailText])
+        detailRow.orientation = .horizontal
+        detailRow.alignment = .top
+        detailRow.spacing = 12
+        detailRow.translatesAutoresizingMaskIntoConstraints = false
+        detailScroll.documentView = detailRow
         detailText.translatesAutoresizingMaskIntoConstraints = false
         let root = NSView()
         window.contentView = root
@@ -74,10 +83,12 @@ final class SearchWindowController: NSWindowController {
             detailScroll.topAnchor.constraint(equalTo: status.bottomAnchor, constant: 8),
             detailScroll.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 14),
             detailScroll.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -14),
-            detailScroll.heightAnchor.constraint(equalToConstant: 120),
-            detailText.widthAnchor.constraint(equalTo: detailScroll.widthAnchor, constant: -16),
-            detailText.leadingAnchor.constraint(equalTo: detailScroll.leadingAnchor, constant: 8),
-            detailText.topAnchor.constraint(equalTo: detailScroll.topAnchor, constant: 8),
+            detailScroll.heightAnchor.constraint(equalToConstant: 140),
+            detailRow.widthAnchor.constraint(equalTo: detailScroll.widthAnchor, constant: -20),
+            detailRow.leadingAnchor.constraint(equalTo: detailScroll.leadingAnchor, constant: 10),
+            detailRow.topAnchor.constraint(equalTo: detailScroll.topAnchor, constant: 10),
+            detailThumb.widthAnchor.constraint(equalToConstant: 90),
+            detailThumb.heightAnchor.constraint(equalToConstant: 120),
             stack.topAnchor.constraint(equalTo: scroll.contentView.topAnchor),
             stack.leadingAnchor.constraint(equalTo: scroll.contentView.leadingAnchor),
             stack.widthAnchor.constraint(equalTo: scroll.contentView.widthAnchor, constant: -16)
@@ -117,13 +128,27 @@ final class SearchWindowController: NSWindowController {
     }
 
     private func placeholder(icon: String) -> NSImage {
-        let image = NSImage(size: NSSize(width: 44, height: 58))
+        let image = NSImage(size: NSSize(width: 60, height: 80))
         image.lockFocus()
-        NSColor(calibratedWhite: 0.92, alpha: 1).setFill()
-        NSBezierPath(roundedRect: NSRect(x: 0, y: 0, width: 44, height: 58), xRadius: 6, yRadius: 6).fill()
-        let attrs: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 22)]
-        let size = icon.size(withAttributes: attrs)
-        icon.draw(at: NSPoint(x: (44 - size.width) / 2, y: (58 - size.height) / 2), withAttributes: attrs)
+        NSColor(calibratedWhite: 0.94, alpha: 1).setFill()
+        NSRect(x: 0, y: 0, width: 60, height: 80).fill()
+        NSColor(calibratedWhite: 0.55, alpha: 1).setStroke()
+        let border = NSBezierPath(rect: NSRect(x: 0.5, y: 0.5, width: 59, height: 79))
+        border.lineWidth = 1
+        border.stroke()
+        let camAttrs: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 28)]
+        let cam = "\u{1F4F7}"
+        let csize = cam.size(withAttributes: camAttrs)
+        cam.draw(at: NSPoint(x: (60 - csize.width) / 2, y: 38), withAttributes: camAttrs)
+        let attrs: [NSAttributedString.Key: Any] = [
+            .font: NSFont.systemFont(ofSize: 9, weight: .medium),
+            .foregroundColor: NSColor(calibratedWhite: 0.4, alpha: 1)]
+        let label = "No Image"
+        let size = label.size(withAttributes: attrs)
+        label.draw(at: NSPoint(x: (60 - size.width) / 2, y: 22), withAttributes: attrs)
+        let iconAttrs: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 13)]
+        let isize = icon.size(withAttributes: iconAttrs)
+        icon.draw(at: NSPoint(x: (60 - isize.width) / 2, y: 2), withAttributes: iconAttrs)
         image.unlockFocus()
         return image
     }
@@ -137,12 +162,12 @@ final class SearchWindowController: NSWindowController {
             let thumb = NSImageView()
             thumb.imageScaling = .scaleProportionallyUpOrDown
             thumb.translatesAutoresizingMaskIntoConstraints = false
-            thumb.widthAnchor.constraint(equalToConstant: 44).isActive = true
-            thumb.heightAnchor.constraint(equalToConstant: 58).isActive = true
+            thumb.widthAnchor.constraint(equalToConstant: 60).isActive = true
+            thumb.heightAnchor.constraint(equalToConstant: 80).isActive = true
             thumb.image = placeholder(icon: icon(for: item.format))
             if let urlString = item.jacketURL, let url = URL(string: urlString) {
                 URLSession.shared.dataTask(with: url) { data, _, _ in
-                    guard let data = data, let image = NSImage(data: data) else { return }
+                    guard let data = data, data.count > 1000, let image = NSImage(data: data), image.size.width > 10 else { return }
                     DispatchQueue.main.async { thumb.image = image }
                 }.resume()
             }
@@ -174,7 +199,7 @@ final class SearchWindowController: NSWindowController {
             card.wantsLayer = true
             card.layer?.backgroundColor = theme.primary.withAlphaComponent(index % 2 == 0 ? 0.07 : 0.13).cgColor
             card.layer?.borderColor = theme.cardBorder.cgColor
-            card.layer?.borderWidth = 1
+            card.layer?.borderWidth = 1.5
             card.layer?.cornerRadius = 12
             row.translatesAutoresizingMaskIntoConstraints = false
             card.addSubview(row)
@@ -189,7 +214,7 @@ final class SearchWindowController: NSWindowController {
             card.addGestureRecognizer(click)
             stack.addArrangedSubview(card)
             card.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
-            card.heightAnchor.constraint(equalToConstant: 76).isActive = true
+            card.heightAnchor.constraint(equalToConstant: 98).isActive = true
             holdItems[item.id] = item
         }
     }
@@ -199,6 +224,13 @@ final class SearchWindowController: NSWindowController {
     @objc private func selectCard(_ sender: NSClickGestureRecognizer) {
         guard let id = sender.view?.identifier?.rawValue, let item = holdItems[id] else { return }
         detailText.stringValue = "\(item.title)\nLoading details..."
+        detailThumb.image = placeholder(icon: icon(for: item.format))
+        if let urlString = item.jacketURL, let url = URL(string: urlString) {
+            URLSession.shared.dataTask(with: url) { [weak self] data, _, _ in
+                guard let data = data, data.count > 1000, let image = NSImage(data: data), image.size.width > 10 else { return }
+                DispatchQueue.main.async { self?.detailThumb.image = image }
+            }.resume()
+        }
         data.detail(item) { [weak self] result in
             DispatchQueue.main.async {
                 switch result {
