@@ -154,4 +154,4 @@ keep refresh intervals reasonable.
 
 ## License
 
-None yet. All rights reserved by the author.
+GPLv3. See [LICENSE](LICENSE).
