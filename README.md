@@ -118,11 +118,8 @@ library's web endpoints.
 
 ## Privacy and security
 
-- dueNorth does not ask for or store your card number or PIN yet. Sign-in
-  happens inside a web view, and macOS keeps that web view's cookies.
-- The session token lives in memory only. Choosing **Sign out** clears the
-  library's saved web data.
-- Nothing is sent anywhere except the library's own servers.
+- Sign-in happens inside a web view, and macOS keeps that web view's cookies.
+- Ability to save username/card and pin to macos keychain.
 - Keep raw browser captures (HAR files) and copied responses private. They
   contain live session tokens and a list of what you borrow. Use
   `tools/redact_har.py` before sharing anything, and check the output yourself.
