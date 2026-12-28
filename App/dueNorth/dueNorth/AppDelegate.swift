@@ -59,12 +59,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     // MARK: widget
 
-    /// Stay signed in: refresh every 5 minutes, which also keeps the library
-    /// session alive (observed to survive at least 30 minutes idle).
-    /// Off: relaxed 30-minute refresh, session may expire between refreshes.
+    /// Refresh 4 times a day (every 6 hours). Session will expire between
+    /// refreshes; Keychain saved login auto re-authenticates on refresh.
     private func scheduleRefreshTimer() {
         refreshTimer?.invalidate()
-        let interval: TimeInterval = Preferences.staySignedIn ? 300 : 1800
+        let interval: TimeInterval = 6 * 60 * 60
         refreshTimer = Timer.scheduledTimer(timeInterval: interval, target: self,
                                             selector: #selector(refreshNow),
                                             userInfo: nil, repeats: true)

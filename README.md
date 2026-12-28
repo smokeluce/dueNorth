@@ -39,7 +39,7 @@ Working now:
 - Widget sizes itself to its content
 - Menu bar item with a due-soon count; right-click for Refresh, Sign in/out,
   Preferences, Quit
-- Automatic refresh every 30 minutes
+- Automatic refresh 4 times a day (every 6 hours)
 - Preferences: five themes, rounded or square corners, window mode (always on
   top, desktop widget, or normal window)
 - Pin button on the widget to switch between on top and on the desktop
@@ -47,8 +47,8 @@ Working now:
 Planned (see [TODO.md](TODO.md)):
 
 - Renew buttons on loans and Cancel buttons on holds
-- A "Stay signed in" option (on by default, can be turned off) with session
-  keep-alive, and Keychain-backed autofill so you do not sign in every launch
+- Credentials saved in Keychain; auto sign-in on each 6-hour refresh
+  (backed way off the library servers — 4 refreshes a day)
 - Due-date reminders and notifications
 - Catalog search, format filters, and placing holds
 

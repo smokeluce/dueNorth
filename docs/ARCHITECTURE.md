@@ -60,7 +60,7 @@ All fixtures are made up. No test contains account data.
 
 | File | Responsibility |
 | --- | --- |
-| `AppDelegate.swift` | Creates the widget window, status item and menu; starts `LiveData`; refreshes every 30 minutes; fits the window to its content |
+| `AppDelegate.swift` | Creates the widget window, status item and menu; starts `LiveData`; refreshes every 6 hours; fits the window to its content |
 | `WidgetView.swift` | The vibrancy view: title, loans, holds, pin button |
 | `Preferences.swift` | `Theme`, `WindowMode`, saved settings, change notification |
 | `PreferencesWindowController.swift` | Preferences window and the borderless `WidgetWindow` class |

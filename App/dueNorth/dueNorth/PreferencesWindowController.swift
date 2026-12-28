@@ -8,7 +8,7 @@ final class PreferencesWindowController: NSWindowController {
     private let themePopup = NSPopUpButton(frame: .zero, pullsDown: false)
     private let modePopup = NSPopUpButton(frame: .zero, pullsDown: false)
     private let roundedCheck = NSButton(checkboxWithTitle: "Rounded corners", target: nil, action: nil)
-    private let staySignedInCheck = NSButton(checkboxWithTitle: "Stay signed in (refresh every 5 minutes)", target: nil, action: nil)
+    private let staySignedInCheck = NSButton(checkboxWithTitle: "Auto sign-in from Keychain (refresh 4 times a day)", target: nil, action: nil)
 
     init() {
         let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 420, height: 210),
