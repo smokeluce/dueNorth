@@ -8,3 +8,4 @@ DerivedData/
 secrets/
 .env
 Core/*.xcodeproj
+*.app/
