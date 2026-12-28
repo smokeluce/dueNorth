@@ -1,5 +1,7 @@
 ![dueNorth](Assets/icon.png)
 
+
+
 # dueNorth
 
 ![Platform](https://img.shields.io/badge/platform-macOS%2010.13%2B-lightgrey)
@@ -20,10 +22,9 @@ move to other platforms later.
 Made in Eau Claire, for MORE libraries across western Wisconsin — and
 likely any BiblioCommons system with a different subdomain.
 
-<!-- Add a screenshot at docs/images/widget.png and uncomment the next line.
-     Tip: use MockData for the screenshot so it does not show what you borrow.
-![dueNorth widget](docs/images/widget.png)
--->
+| Widget | Search |
+| --- | --- |
+| ![dueNorth widget](Assets/widget.png) | ![dueNorth search](Assets/search.png) |
 
 > **Unofficial.** dueNorth is not affiliated with BiblioCommons or any library.
 > It talks to the same web endpoints the library website uses, which are not a
