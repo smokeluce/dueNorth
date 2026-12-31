@@ -1,4 +1,4 @@
-<img src="Assets/dueNorth-icon.png" width="128" alt="dueNorth icon">
+<img src="Assets/dueNorth-icon.png" width="256" alt="dueNorth icon">
 
 
 
