@@ -1,4 +1,4 @@
-![dueNorth](Assets/icon.png)
+<img src="Assets/dueNorth-icon.png" width="128" alt="dueNorth icon">
 
 
 
