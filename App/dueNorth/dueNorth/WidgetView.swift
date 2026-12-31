@@ -56,11 +56,18 @@ final class WidgetView: NSVisualEffectView {
         stack.addArrangedSubview(label("dueNorth",
                                        font: NSFont.systemFont(ofSize: 20, weight: .bold),
                                        color: theme.primary))
-        stack.addArrangedSubview(label(soon == 0 ? "Nothing due soon" : "\(soon) due soon",
-                                       font: NSFont.systemFont(ofSize: 12),
-                                       color: theme.secondary))
+        if soon > 0 {
+            stack.addArrangedSubview(label("\(soon) due soon",
+                                           font: NSFont.systemFont(ofSize: 12),
+                                           color: theme.secondary))
+        }
 
         stack.addArrangedSubview(sectionLabel("CHECKED OUT"))
+        if loans.isEmpty {
+            stack.addArrangedSubview(label("✅ No items checked out",
+                                           font: NSFont.systemFont(ofSize: 12),
+                                           color: theme.secondary))
+        }
         for loan in loans.sorted(by: { $0.dueDate < $1.dueDate }) {
             stack.addArrangedSubview(card(row(color: color(for: urgency(for: loan)),
                                          title: loan.title,
